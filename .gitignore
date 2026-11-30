@@ -77,3 +77,8 @@ temp/
 .env.development.local
 .env.test.local
 .env.production.local
+
+# =========================
+# Uploaded resume files
+# =========================
+apps/api/storage/
