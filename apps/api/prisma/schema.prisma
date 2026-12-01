@@ -37,8 +37,10 @@ model User {
 model Resume {
   id          String       @id @default(uuid())
   fileName    String
-  fileUrl     String
-  mimeType    String
+  objectKey   String       @unique
+  bucket      String
+  storageProvider String    @default("s3")
+  mimeType    String    
   fileSize    Int
   status      ResumeStatus @default(UPLOADED)
   userId      String

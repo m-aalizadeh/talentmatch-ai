@@ -6,6 +6,12 @@ import {
   UseGuards,
   UseInterceptors,
   BadRequestException,
+  Param,
+  Get,
+  Delete,
+  Query,
+  DefaultValuePipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { diskStorage } from 'multer';
 import { randomUUID } from 'node:crypto';
@@ -23,10 +29,10 @@ interface AuthenticatedRequest {
 }
 
 @Controller('resumes')
+@UseGuards(JwtAuthGuard)
 export class ResumesController {
   constructor(private readonly resumesService: ResumesService) {}
 
-  @UseGuards(JwtAuthGuard)
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
@@ -78,5 +84,27 @@ export class ResumesController {
     @Request() req: AuthenticatedRequest,
   ) {
     return this.resumesService.upload(file, req.user.userId);
+  }
+
+  @Get(':id/download')
+  async download(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
+    return this.resumesService.getDownloadUrl(id, req.user.userId);
+  }
+
+  @Delete(':id')
+  async delete(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+    return this.resumesService.delete(id, req.user.userId);
+  }
+
+  @Get()
+  async getAll(
+    @Request() req: AuthenticatedRequest,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
+    return this.resumesService.getAll(req.user.userId, page, limit);
   }
 }
