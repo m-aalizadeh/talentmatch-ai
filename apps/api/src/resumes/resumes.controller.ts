@@ -107,4 +107,9 @@ export class ResumesController {
   ) {
     return this.resumesService.getAll(req.user.userId, page, limit);
   }
+
+  @Post(':id/retry')
+  retry(@Param('id') resumeId: string, @Request() req: AuthenticatedRequest) {
+    return this.resumesService.retry(resumeId, req.user.userId);
+  }
 }

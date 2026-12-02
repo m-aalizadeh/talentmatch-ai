@@ -42,6 +42,9 @@ model Resume {
   storageProvider String    @default("s3")
   mimeType    String    
   fileSize    Int
+  rawText         String?      @db.Text
+  cleanedText     String?      @db.Text
+  characterCount  Int?
   status      ResumeStatus @default(UPLOADED)
   userId      String
   createdAt   DateTime     @default(now())

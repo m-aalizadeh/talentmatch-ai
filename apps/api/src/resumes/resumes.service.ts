@@ -10,12 +10,14 @@ import { readFile, unlink } from 'node:fs/promises';
 import { validateResumeFile } from './utils/file-validator';
 import { StorageService } from '../storage/storage.service';
 import { randomUUID } from 'node:crypto';
+import { MlService } from './ml.service';
 
 @Injectable()
 export class ResumesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly mlService: MlService,
   ) {}
 
   async upload(file: Express.Multer.File, userId: string) {
@@ -25,14 +27,12 @@ export class ResumesService {
 
     let objectKey: string | undefined;
     let objectUploaded = false;
+    let resumeId: string | undefined;
 
     try {
       const detectedMimeType = await validateResumeFile(file.path);
-
       const fileBuffer = await readFile(file.path);
-
       const extention = extname(file.originalname).toLowerCase();
-
       objectKey = `${userId}/${randomUUID()}${extention}`;
 
       await this.storage.upload(objectKey, fileBuffer, detectedMimeType);
@@ -47,15 +47,40 @@ export class ResumesService {
           mimeType: detectedMimeType,
           fileSize: file.size,
           userId,
+          status: 'PROCESSING',
         },
       });
 
-      return {
-        message: 'Resume uploaded successfully!',
-        resume,
-      };
+      resumeId = resume.id;
+      try {
+        const extractionResult = await this.mlService.extractResume(
+          fileBuffer,
+          file.originalname,
+          detectedMimeType,
+        );
+
+        const processedResume = await this.prisma.resume.update({
+          where: { id: resumeId },
+          data: {
+            rawText: extractionResult.raw_text,
+            cleanedText: extractionResult.cleaned_text,
+            characterCount: extractionResult.character_count,
+            status: 'PROCESSED',
+          },
+        });
+        return {
+          message: 'Resume uploaded successfully!',
+          processedResume,
+        };
+      } catch (error) {
+        await this.prisma.resume.update({
+          where: { id: resumeId },
+          data: { status: 'FAILED' },
+        });
+        throw error;
+      }
     } catch (error) {
-      if (objectUploaded && objectKey) {
+      if (objectUploaded && objectKey && !resumeId) {
         await this.storage.delete(objectKey).catch(() => undefined);
       }
 
@@ -142,5 +167,60 @@ export class ResumesService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  async retry(resumeId: string, userId: string) {
+    const resume = await this.prisma.resume.findFirst({
+      where: { id: resumeId, userId },
+    });
+
+    if (!resume) {
+      throw new NotFoundException('Resume not found!');
+    }
+
+    if (resume.status !== 'FAILED') {
+      throw new BadRequestException('Only failed resumes can be retried!');
+    }
+
+    await this.prisma.resume.update({
+      where: { id: resumeId },
+      data: {
+        status: 'PROCESSING',
+      },
+    });
+
+    try {
+      const fileBuffer = await this.storage.download(resume.objectKey);
+
+      const extractionResult = await this.mlService.extractResume(
+        fileBuffer,
+        resume.fileName,
+        resume.mimeType,
+      );
+
+      const processedResume = await this.prisma.resume.update({
+        where: { id: resume.id },
+        data: {
+          rawText: extractionResult.raw_text,
+          cleanedText: extractionResult.cleaned_text,
+          characterCount: extractionResult.character_count,
+          status: 'PROCESSED',
+        },
+      });
+
+      return {
+        message: 'Resume processed successfully!',
+        resume: processedResume,
+      };
+    } catch (error) {
+      await this.prisma.resume.update({
+        where: { id: resumeId },
+        data: {
+          status: 'FAILED',
+        },
+      });
+
+      throw error;
+    }
   }
 }

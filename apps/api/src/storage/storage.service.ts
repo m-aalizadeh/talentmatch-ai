@@ -88,4 +88,27 @@ export class StorageService implements OnModuleInit {
   getBucket(): string {
     return this.bucket;
   }
+
+  async download(key: string): Promise<Buffer> {
+    try {
+      const response = await this.s3.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+        }),
+      );
+
+      if (!response.Body) {
+        throw new Error('Empty file body');
+      }
+
+      const fileBuffer = await response.Body.transformToByteArray();
+
+      return Buffer.from(fileBuffer);
+    } catch {
+      throw new InternalServerErrorException(
+        'Could not download file from Object Storage',
+      );
+    }
+  }
 }
