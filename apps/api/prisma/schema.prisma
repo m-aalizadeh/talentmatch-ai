@@ -72,7 +72,7 @@ model Job {
 model Skill {
   id          String @id @default(uuid())
   name        String @unique
-
+  category    String @default("uncategorized")
   resumeSkills ResumeSkill[]
   jobSkills    JobSkill[]
   skillGaps    SkillGap[]

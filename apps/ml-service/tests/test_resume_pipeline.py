@@ -38,3 +38,28 @@ def test_process_resume_not_found():
         assert False, "Expected an exception"
     except Exception as error:
         assert "Resume file not found" in str(error)
+
+
+def test_process_resume_extracts_skills():
+    file_path = RESUMES_DIR / "resume_1_alex.pdf"
+
+    result = process_resume(str(file_path))
+
+    assert "skills" in result
+    assert isinstance(result["skills"], list)
+    assert len(result["skills"]) > 0
+
+    skill_names = [skill["name"] for skill in result["skills"]]
+
+    assert "JavaScript" in skill_names
+    assert "React" in skill_names
+
+
+def test_process_resume_skills_have_categories():
+    file_path = RESUMES_DIR / "resume_1_alex.pdf"
+
+    result = process_resume(str(file_path))
+
+    for skill in result["skills"]:
+        assert "name" in skill
+        assert "category" in skill

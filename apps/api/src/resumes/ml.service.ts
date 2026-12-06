@@ -5,10 +5,16 @@ import { Readable } from 'node:stream';
 import { firstValueFrom } from 'rxjs';
 import FormData from 'form-data';
 
+export interface ExtractedSkill {
+  name: string;
+  category: string;
+}
+
 export interface ResumeExtractResult {
   raw_text: string;
   cleaned_text: string;
   character_count: number;
+  skills: ExtractedSkill[];
 }
 
 @Injectable()
