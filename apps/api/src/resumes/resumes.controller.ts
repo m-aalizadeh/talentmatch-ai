@@ -112,4 +112,9 @@ export class ResumesController {
   retry(@Param('id') resumeId: string, @Request() req: AuthenticatedRequest) {
     return this.resumesService.retry(resumeId, req.user.userId);
   }
+
+  @Get(':id/analyze')
+  analyze(@Param('id') resumeId: string, @Request() req: AuthenticatedRequest) {
+    return this.resumesService.analyze(resumeId, req.user.userId);
+  }
 }

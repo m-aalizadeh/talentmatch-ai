@@ -223,4 +223,31 @@ export class ResumesService {
       throw error;
     }
   }
+
+  async analyze(resumeId: string, userId: string) {
+    const resume = await this.prisma.resume.findFirst({
+      where: { id: resumeId, userId },
+    });
+    if (!resume) {
+      throw new NotFoundException('Resume not found!');
+    }
+
+    if (resume.status !== 'PROCESSED') {
+      throw new BadRequestException('Resume must be processed before analysis');
+    }
+
+    if (!resume.cleanedText?.trim()) {
+      throw new BadRequestException(
+        'Resume does not have any extractable text',
+      );
+    }
+
+    const skills = await this.mlService.extractSkills(resume.cleanedText);
+    return {
+      resumeId: resume.id,
+      fileName: resume.fileName,
+      totalSkills: skills.length,
+      skills,
+    };
+  }
 }

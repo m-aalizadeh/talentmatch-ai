@@ -10,11 +10,14 @@ export interface ExtractedSkill {
   category: string;
 }
 
+export interface SkillExtractionResponse {
+  skills: ExtractedSkill[];
+}
+
 export interface ResumeExtractResult {
   raw_text: string;
   cleaned_text: string;
   character_count: number;
-  skills: ExtractedSkill[];
 }
 
 @Injectable()
@@ -55,6 +58,25 @@ export class MlService {
     } catch {
       throw new ServiceUnavailableException(
         'Resume extraction service is unavailable',
+      );
+    }
+  }
+
+  async extractSkills(text: string): Promise<ExtractedSkill[]> {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post<SkillExtractionResponse>(
+          `${this.mlServiceUrl}/api/v1/resumes/extract-skills`,
+          { text },
+          {
+            timeout: 30000,
+          },
+        ),
+      );
+      return response.data.skills;
+    } catch {
+      throw new ServiceUnavailableException(
+        'Skill extraction service is unavailable',
       );
     }
   }
