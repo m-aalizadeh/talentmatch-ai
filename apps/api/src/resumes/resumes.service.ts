@@ -10,7 +10,7 @@ import { readFile, unlink } from 'node:fs/promises';
 import { validateResumeFile } from './utils/file-validator';
 import { StorageService } from '../storage/storage.service';
 import { randomUUID } from 'node:crypto';
-import { ExtractedSkill, MlService } from './ml.service';
+import { MlService } from './ml.service';
 
 @Injectable()
 export class ResumesService {
@@ -59,7 +59,6 @@ export class ResumesService {
           detectedMimeType,
         );
 
-        await this.saveExtractedSkills(resumeId, extractionResult.skills);
         const processedResume = await this.prisma.resume.update({
           where: { id: resumeId },
           data: {
@@ -199,8 +198,6 @@ export class ResumesService {
         resume.mimeType,
       );
 
-      await this.saveExtractedSkills(resumeId, extractionResult.skills);
-
       const processedResume = await this.prisma.resume.update({
         where: { id: resume.id },
         data: {
@@ -225,75 +222,5 @@ export class ResumesService {
 
       throw error;
     }
-  }
-
-  private async saveExtractedSkills(
-    resumeId: string,
-    skills: { name: string; category: string }[],
-  ) {
-    const uniqueSkills = [
-      ...new Map(skills.map((skill) => [skill.name, skill])).values(),
-    ];
-
-    await this.prisma.$transaction(async (tx) => {
-      // 1. Remove previous associations
-      await tx.resumeSkill.deleteMany({
-        where: { resumeId },
-      });
-
-      if (uniqueSkills.length === 0) return;
-
-      // 2. Create missing skills
-      await tx.skill.createMany({
-        data: uniqueSkills.map((skill) => ({
-          name: skill.name,
-          category: skill.category,
-        })),
-        skipDuplicates: true,
-      });
-
-      // 3. Group skills by category
-      const skillsByCategory = new Map<string, string[]>();
-
-      for (const skill of uniqueSkills) {
-        const names = skillsByCategory.get(skill.category) ?? [];
-        names.push(skill.name);
-        skillsByCategory.set(skill.category, names);
-      }
-
-      // 4. Update categories without await inside the loop
-      const categoryUpdates = Array.from(skillsByCategory.entries()).map(
-        ([category, names]) =>
-          tx.skill.updateMany({
-            where: {
-              name: { in: names },
-            },
-            data: { category },
-          }),
-      );
-
-      await Promise.all(categoryUpdates);
-
-      // 5. Fetch skill IDs
-      const savedSkills = await tx.skill.findMany({
-        where: {
-          name: {
-            in: uniqueSkills.map((skill) => skill.name),
-          },
-        },
-        select: {
-          id: true,
-        },
-      });
-
-      // 6. Create all resume-skill relations
-      await tx.resumeSkill.createMany({
-        data: savedSkills.map((skill) => ({
-          resumeId,
-          skillId: skill.id,
-        })),
-        skipDuplicates: true,
-      });
-    });
   }
 }

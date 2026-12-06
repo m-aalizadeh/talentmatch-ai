@@ -40,26 +40,24 @@ def test_process_resume_not_found():
         assert "Resume file not found" in str(error)
 
 
-def test_process_resume_extracts_skills():
+def test_process_resume_extracts_text():
     file_path = RESUMES_DIR / "resume_1_alex.pdf"
 
     result = process_resume(str(file_path))
 
-    assert "skills" in result
-    assert isinstance(result["skills"], list)
-    assert len(result["skills"]) > 0
+    assert "raw_text" in result
+    assert "cleaned_text" in result
+    assert "character_count" in result
 
-    skill_names = [skill["name"] for skill in result["skills"]]
+    assert isinstance(result["raw_text"], str)
+    assert isinstance(result["cleaned_text"], str)
+    assert result["raw_text"].strip()
+    assert result["cleaned_text"].strip()
 
-    assert "JavaScript" in skill_names
-    assert "React" in skill_names
 
-
-def test_process_resume_skills_have_categories():
+def test_process_resume_character_count():
     file_path = RESUMES_DIR / "resume_1_alex.pdf"
 
     result = process_resume(str(file_path))
 
-    for skill in result["skills"]:
-        assert "name" in skill
-        assert "category" in skill
+    assert result["character_count"] == len(result["cleaned_text"])

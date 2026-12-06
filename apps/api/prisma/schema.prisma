@@ -1,7 +1,6 @@
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "cjs"
 }
 
@@ -29,29 +28,29 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  resumes      Resume[]
-  matchResults MatchResult[]
-  jobs         Job[]
+
+  resumes Resume[]
+  jobs    Job[]
 }
 
 model Resume {
-  id          String       @id @default(uuid())
-  fileName    String
-  objectKey   String       @unique
-  bucket      String
-  storageProvider String    @default("s3")
-  mimeType    String    
-  fileSize    Int
+  id              String       @id @default(uuid())
+  fileName        String
+  objectKey       String       @unique
+  bucket          String
+  storageProvider String       @default("s3")
+  mimeType        String
+  fileSize        Int
   rawText         String?      @db.Text
   cleanedText     String?      @db.Text
   characterCount  Int?
-  status      ResumeStatus @default(UPLOADED)
-  userId      String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  user        User          @relation(fields: [userId], references: [id])
-  skills      ResumeSkill[]
-  matchResults MatchResult[]
+  status          ResumeStatus @default(UPLOADED)
+  userId          String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
   @@index([userId])
 }
 
@@ -63,66 +62,8 @@ model Job {
   status      JobStatus @default(DRAFT)
   createdAt   DateTime  @default(now())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  skills      JobSkill[]
-  matchResults MatchResult[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
   @@index([userId])
-}
-
-model Skill {
-  id          String @id @default(uuid())
-  name        String @unique
-  category    String @default("uncategorized")
-  resumeSkills ResumeSkill[]
-  jobSkills    JobSkill[]
-  skillGaps    SkillGap[]
-}
-
-model ResumeSkill {
-  id        String  @id @default(uuid())
-  resumeId  String
-  skillId   String
-  level     String?
-
-  resume    Resume @relation(fields: [resumeId], references: [id])
-  skill     Skill  @relation(fields: [skillId], references: [id])
-
-  @@unique([resumeId, skillId])
-}
-
-model JobSkill {
-  id       String  @id @default(uuid())
-  jobId    String
-  skillId  String
-  required Boolean @default(true)
-
-  job      Job    @relation(fields: [jobId], references: [id])
-  skill    Skill  @relation(fields: [skillId], references: [id])
-
-  @@unique([jobId, skillId])
-}
-
-model MatchResult {
-  id          String   @id @default(uuid())
-  userId      String
-  resumeId    String
-  jobId       String
-  score       Float
-  createdAt   DateTime @default(now())
-
-  user        User      @relation(fields: [userId], references: [id])
-  resume      Resume    @relation(fields: [resumeId], references: [id])
-  job         Job       @relation(fields: [jobId], references: [id])
-  skillGaps   SkillGap[]
-}
-
-model SkillGap {
-  id            String @id @default(uuid())
-  matchResultId String
-  skillId       String
-
-  matchResult   MatchResult @relation(fields: [matchResultId], references: [id])
-  skill         Skill       @relation(fields: [skillId], references: [id])
-
-  @@unique([matchResultId, skillId])
 }

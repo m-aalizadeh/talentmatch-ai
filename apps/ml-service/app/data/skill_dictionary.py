@@ -136,10 +136,34 @@ SKILL_DICTIONARY = {
         "category": "ai_ml",
     },
     "TensorFlow": {
-        "aliases": ["TF"],
+        "aliases": [""],
         "category": "ai_ml",
     },
     "PyTorch": {
+        "aliases": [],
+        "category": "ai_ml",
+    },
+    "pandas": {
+        "aliases": [],
+        "category": "data_science",
+    },
+    "NumPy": {
+        "aliases": ["numpy"],
+        "category": "data_science",
+    },
+    "SQL": {
+        "aliases": [],
+        "category": "database",
+    },
+    "TF-IDF": {
+        "aliases": [],
+        "category": "ai_ml",
+    },
+    "Word Embeddings": {
+        "aliases": [],
+        "category": "ai_ml",
+    },
+    "Text Classification": {
         "aliases": [],
         "category": "ai_ml",
     },
