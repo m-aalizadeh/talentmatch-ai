@@ -1,7 +1,8 @@
 import os
 import tempfile
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from app.schemas.resume import ResumeExtractionResponse
 from app.schemas.skill import (
@@ -10,7 +11,6 @@ from app.schemas.skill import (
 )
 from app.services.resume_extractor import ResumeExtractionError
 from app.services.resume_pipeline import process_resume
-from app.services.skill_extractor import extract_skills
 
 router = APIRouter(prefix="/api/v1/resumes", tags=["Resumes"])
 
@@ -69,9 +69,9 @@ async def extract_resume(file: UploadFile = File(...)):
     "/extract-skills",
     response_model=SkillExtractionResponse,
 )
-async def extract_resume_skills(
-    request: SkillExtractionRequest,
-):
-    skills = extract_skills(request.text)
+async def extract_resume_skills(payload: SkillExtractionRequest, request: Request):
+    skill_extractor = request.app.state.skill_extractor
+
+    skills = await run_in_threadpool(skill_extractor.extract_skills, payload.text)
 
     return SkillExtractionResponse(skills=skills)
