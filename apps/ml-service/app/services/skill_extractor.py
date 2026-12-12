@@ -1,4 +1,3 @@
-import bisect
 import logging
 import os
 import re
@@ -15,8 +14,7 @@ from app.data.skill_dictionary import SKILL_DICTIONARY
 
 logger = logging.getLogger(__name__)
 
-# GLiNER discovers open-vocabulary skill candidates. Its predicted labels are
-# intentionally not used as final skill categories.
+
 SKILL_LABELS = [
     "programming language",
     "frontend framework",
@@ -28,43 +26,77 @@ SKILL_LABELS = [
     "AI technique",
 ]
 
+
 CASE_SENSITIVE_TERMS = {
-    "JS", "TS", "ML", "DL", "MUI", "JWT", "RBAC",
-    "React", "Vue", "Express",
+    "JS",
+    "TS",
+    "ML",
+    "DL",
+    "MUI",
+    "JWT",
+    "RBAC",
+    "React",
+    "Vue",
+    "Express",
 }
+
 AMBIGUOUS_CANONICAL_TERMS = {"Go"}
 
+
 GENERIC_SKILL_EXTENSIONS = {
-    "algorithm", "algorithms", "application", "applications", "concept",
-    "concepts", "experience", "expertise", "framework", "frameworks",
-    "library", "libraries", "method", "methods", "model", "models",
-    "platform", "platforms", "skill", "skills", "solution", "solutions",
-    "system", "systems", "technology", "technologies", "technique",
-    "techniques", "tool", "tools",
+    "algorithm",
+    "algorithms",
+    "application",
+    "applications",
+    "concept",
+    "concepts",
+    "experience",
+    "expertise",
+    "framework",
+    "frameworks",
+    "library",
+    "libraries",
+    "method",
+    "methods",
+    "model",
+    "models",
+    "platform",
+    "platforms",
+    "skill",
+    "skills",
+    "solution",
+    "solutions",
+    "system",
+    "systems",
+    "technology",
+    "technologies",
+    "technique",
+    "techniques",
+    "tool",
+    "tools",
 }
 
-# Section names found in common resume layouts. Matching is exact after
-# upper-casing and removing decorative punctuation, so body text is not
-# accidentally interpreted as a section heading.
+
 SECTION_HEADINGS = {
     "ABOUT": "About",
-    "PROFILE": "About",
-    "SUMMARY": "About",
     "PROFESSIONAL SUMMARY": "About",
-    "SKILLS": "Skills",
+    "SUMMARY": "About",
+    "PROFILE": "About",
     "TECHNICAL SKILLS": "Skills",
-    "CORE SKILLS": "Skills",
-    "EXPERIENCE": "Experience",
+    "SKILLS": "Skills",
+    "CORE COMPETENCIES": "Skills",
     "WORK EXPERIENCE": "Experience",
     "PROFESSIONAL EXPERIENCE": "Experience",
+    "EXPERIENCE": "Experience",
     "EMPLOYMENT HISTORY": "Experience",
-    "PERSONAL PROJECTS": "Projects",
     "PROJECTS": "Projects",
+    "PERSONAL PROJECTS": "Projects",
     "EDUCATION": "Education",
     "ACADEMIC BACKGROUND": "Education",
     "CERTIFICATIONS": "Certifications",
-    "CERTIFICATES": "Certifications",
+    "COURSES": "Certifications",
 }
+
 
 ENTITY_TYPE_BY_CATEGORY = {
     "programming_language": "programming_language",
@@ -72,20 +104,22 @@ ENTITY_TYPE_BY_CATEGORY = {
     "backend": "technology",
     "database": "technology",
     "devops": "technology",
+    "tools": "tool",
     "cloud": "technology",
     "ai_ml": "technology",
     "data_science": "technology",
-    "tools": "tool",
     "security": "security_control",
-    "engineering_practice": "engineering_practice",
+    "security_control": "security_control",
     "methodology": "methodology",
-    "api_standards": "api_standard",
+    "engineering_practice": "engineering_practice",
+    "api_standard": "api_standard",
     "unclassified": "unclassified",
+    "api_standards": "api_standard",
 }
 
 
 def _normalize_alias(value: str) -> str:
-    """Normalize common formatting differences while preserving C# and C++."""
+    """Normalize aliases while preserving meaningful symbols."""
     normalized = unicodedata.normalize("NFKC", value).casefold().strip()
     return re.sub(r"[\s._-]+", "", normalized)
 
@@ -97,20 +131,59 @@ def _clean_candidate(value: str) -> str:
 
 
 def _clean_context(value: str) -> str:
-    # Sentencizer may include a bare resume heading when the previous block
-    # has no terminal punctuation. Remove heading-only lines from evidence.
-    lines = [
-        line.strip()
-        for line in value.splitlines()
-        if line.strip() and _normalize_heading(line) not in SECTION_HEADINGS
-    ]
-    return re.sub(r"\s+", " ", " ".join(lines)).strip()
+    lines = [re.sub(r"\s+", " ", line).strip() for line in value.splitlines()]
+    return " ".join(line for line in lines if line)
 
 
 def _normalize_heading(line: str) -> str:
-    value = unicodedata.normalize("NFKC", line).upper().strip()
-    value = re.sub(r"[^A-Z0-9 ]+", " ", value)
-    return re.sub(r"\s+", " ", value).strip()
+    value = unicodedata.normalize("NFKC", line)
+    value = value.strip().upper()
+    value = re.sub(r"^[\W_]+|[\W_]+$", "", value)
+    return re.sub(r"\s+", " ", value)
+
+
+def _entity_type(category: str) -> str:
+    return ENTITY_TYPE_BY_CATEGORY.get(category, "unclassified")
+
+
+def _alias_variants(alias: str) -> list[str]:
+    """Return supported variants for a taxonomy alias."""
+    variants = [alias]
+
+    if _normalize_alias(alias) == _normalize_alias("API Integration"):
+        variants.append("API integrations")
+
+    return variants
+
+
+def _normalize_whitespace_with_offsets(
+    text: str,
+) -> tuple[str, list[tuple[int, int]]]:
+    """
+    Collapse all whitespace into single spaces while preserving
+    original character offsets.
+    """
+    normalized_chars = []
+    offset_map = []
+
+    index = 0
+
+    while index < len(text):
+        if text[index].isspace():
+            whitespace_start = index
+
+            while index < len(text) and text[index].isspace():
+                index += 1
+
+            if normalized_chars and index < len(text):
+                normalized_chars.append(" ")
+                offset_map.append((whitespace_start, index))
+        else:
+            normalized_chars.append(text[index])
+            offset_map.append((index, index + 1))
+            index += 1
+
+    return "".join(normalized_chars), offset_map
 
 
 class SkillExtractor:
@@ -119,71 +192,103 @@ class SkillExtractor:
             "GLINER_MODEL_NAME",
             "urchade/gliner_small-v2.1",
         )
+
         self.threshold = float(os.getenv("GLINER_THRESHOLD", "0.5"))
+
         self.local_files_only = (
-            os.getenv("GLINER_LOCAL_FILES_ONLY", "true").casefold() == "true"
+            os.getenv(
+                "GLINER_LOCAL_FILES_ONLY",
+                "true",
+            ).casefold()
+            == "true"
         )
 
         self._model: GLiNER | None = None
         self._inference_lock = threading.Lock()
+
         self._alias_lookup = self._build_alias_lookup()
 
-        # Tokenization, phrase matching, and sentence boundaries are enough for
-        # this service; loading a statistical spaCy pipeline is unnecessary.
         self._nlp = spacy.blank("en")
         self._nlp.add_pipe("sentencizer")
+
         self._case_insensitive_matcher = PhraseMatcher(
             self._nlp.vocab,
             attr="LOWER",
         )
+
         self._case_sensitive_matcher = PhraseMatcher(
             self._nlp.vocab,
             attr="ORTH",
         )
-        self._phrase_metadata: dict[int, tuple[str, str]] = {}
+
+        self._phrase_metadata = {}
+
         self._build_phrase_matchers()
 
     @staticmethod
     def _build_alias_lookup() -> dict[str, tuple[str, str]]:
-        lookup: dict[str, tuple[str, str]] = {}
+        lookup = {}
 
         for canonical_name, metadata in SKILL_DICTIONARY.items():
             category = metadata["category"]
-            aliases = [canonical_name, *metadata.get("aliases", [])]
+
+            aliases = [
+                canonical_name,
+                *metadata.get("aliases", []),
+            ]
 
             for alias in aliases:
                 if not alias or not alias.strip():
                     continue
 
-                normalized_alias = _normalize_alias(alias)
-                existing = lookup.get(normalized_alias)
+                for variant in _alias_variants(alias):
+                    normalized_alias = _normalize_alias(variant)
+                    existing = lookup.get(normalized_alias)
 
-                if existing and existing[0] != canonical_name:
-                    raise ValueError(
-                        f"Skill alias collision: {alias!r} maps to both "
-                        f"{existing[0]!r} and {canonical_name!r}"
+                    if existing and existing[0] != canonical_name:
+                        raise ValueError(
+                            f"Skill alias collision: {variant!r} maps to "
+                            f"{existing[0]!r} and {canonical_name!r}"
+                        )
+
+                    lookup[normalized_alias] = (
+                        canonical_name,
+                        category,
                     )
-
-                lookup[normalized_alias] = (canonical_name, category)
 
         return lookup
 
     def _build_phrase_matchers(self) -> None:
-        insensitive_patterns: dict[int, list[spacy.tokens.Doc]] = {}
-        sensitive_patterns: dict[int, list[spacy.tokens.Doc]] = {}
+        insensitive_patterns = {}
+        sensitive_patterns = {}
 
         for canonical_name, metadata in SKILL_DICTIONARY.items():
             category = metadata["category"]
+
             match_key = f"SKILL::{canonical_name}"
             match_id = self._nlp.vocab.strings.add(match_key)
-            self._phrase_metadata[match_id] = (canonical_name, category)
 
-            aliases = [canonical_name, *metadata.get("aliases", [])]
-            seen_patterns: set[tuple[str, ...]] = set()
+            self._phrase_metadata[match_id] = (
+                canonical_name,
+                category,
+            )
+
+            aliases = [
+                canonical_name,
+                *metadata.get("aliases", []),
+            ]
+
+            expanded_aliases = []
 
             for alias in aliases:
+                expanded_aliases.extend(_alias_variants(alias))
+
+            seen_patterns = set()
+
+            for alias in expanded_aliases:
                 if not alias or not alias.strip():
                     continue
+
                 if (
                     canonical_name in AMBIGUOUS_CANONICAL_TERMS
                     and alias == canonical_name
@@ -191,30 +296,36 @@ class SkillExtractor:
                     continue
 
                 pattern = self._nlp.make_doc(alias)
+
                 if not pattern:
                     continue
 
-                is_case_sensitive = alias in CASE_SENSITIVE_TERMS
+                is_sensitive = alias in CASE_SENSITIVE_TERMS
+
                 pattern_key = tuple(
-                    token.text if is_case_sensitive else token.lower_
-                    for token in pattern
+                    token.text if is_sensitive else token.lower_ for token in pattern
                 )
+
                 if pattern_key in seen_patterns:
                     continue
+
                 seen_patterns.add(pattern_key)
 
-                if is_case_sensitive:
+                if is_sensitive:
                     sensitive_patterns.setdefault(match_id, []).append(pattern)
                 else:
                     insensitive_patterns.setdefault(match_id, []).append(pattern)
 
         for match_id, patterns in insensitive_patterns.items():
             self._case_insensitive_matcher.add(
-                self._nlp.vocab.strings[match_id], patterns
+                self._nlp.vocab.strings[match_id],
+                patterns,
             )
+
         for match_id, patterns in sensitive_patterns.items():
             self._case_sensitive_matcher.add(
-                self._nlp.vocab.strings[match_id], patterns
+                self._nlp.vocab.strings[match_id],
+                patterns,
             )
 
     def load_model(self) -> None:
@@ -222,43 +333,23 @@ class SkillExtractor:
             return
 
         logger.info("Loading GLiNER model: %s", self.model_name)
+
         model = GLiNER.from_pretrained(
             self.model_name,
             map_location="cpu",
             local_files_only=self.local_files_only,
         )
+
         model.eval()
         self._model = model
-        logger.info("GLiNER model loaded and ready for inference")
 
-    @staticmethod
-    def _normalize_whitespace_with_offsets(text: str) -> tuple[str, list[int]]:
-        """Collapse whitespace runs and retain normalized-to-original offsets."""
-        normalized_chars: list[str] = []
-        normalized_to_original: list[int] = []
-        index = 0
-
-        while index < len(text):
-            if text[index].isspace():
-                normalized_chars.append(" ")
-                normalized_to_original.append(index)
-                index += 1
-                while index < len(text) and text[index].isspace():
-                    index += 1
-                continue
-
-            normalized_chars.append(text[index])
-            normalized_to_original.append(index)
-            index += 1
-
-        return "".join(normalized_chars), normalized_to_original
+        logger.info("GLiNER model loaded and ready")
 
     def _extract_taxonomy_matches(
         self,
         doc: spacy.tokens.Doc,
-        offset_map: list[int],
     ) -> list[dict]:
-        matches: list[dict] = []
+        matches = []
 
         for matcher in (
             self._case_insensitive_matcher,
@@ -266,20 +357,21 @@ class SkillExtractor:
         ):
             for match_id, start_token, end_token in matcher(doc):
                 span = doc[start_token:end_token]
+
                 canonical_name, category = self._phrase_metadata[match_id]
-                original_start = offset_map[span.start_char]
-                original_end = offset_map[span.end_char - 1] + 1
 
                 matches.append(
                     {
-                        "start": original_start,
-                        "end": original_end,
+                        "start": span.start_char,
+                        "end": span.end_char,
                         "name": canonical_name,
                         "category": category,
                         "source": "taxonomy_matcher",
                         "model_score": None,
                     }
                 )
+
+        matches.sort(key=lambda item: (item["start"], item["end"]))
 
         return matches
 
@@ -290,7 +382,6 @@ class SkillExtractor:
         candidate_end: int,
         known_matches: list[dict],
     ) -> bool:
-        """Filter broad GLiNER spans that only add generic words to a known skill."""
         for known in known_matches:
             known_start = known["start"]
             known_end = known["end"]
@@ -298,264 +389,377 @@ class SkillExtractor:
             if candidate_start <= known_start and candidate_end >= known_end:
                 prefix = text[candidate_start:known_start]
                 suffix = text[known_end:candidate_end]
+
                 extension_text = f"{prefix} {suffix}"
-                extension_words = re.findall(r"[A-Za-z0-9+#.]+", extension_text)
-                if extension_words and all(
-                    word.casefold() in GENERIC_SKILL_EXTENSIONS
-                    for word in extension_words
+
+                words = re.findall(
+                    r"[A-Za-z0-9+#.]+",
+                    extension_text,
+                )
+
+                if words and all(
+                    word.casefold() in GENERIC_SKILL_EXTENSIONS for word in words
                 ):
                     return True
 
         return False
 
     @staticmethod
-    def _build_section_boundaries(text: str) -> list[tuple[int, str]]:
-        boundaries: list[tuple[int, str]] = [(0, "Header")]
+    def _build_section_boundaries(
+        text: str,
+    ) -> list[tuple[int, str]]:
+        """
+        Return the start offset of each section's content,
+        rather than the start of its heading.
+        """
+        boundaries = [(0, "Header")]
         offset = 0
 
         for line in text.splitlines(keepends=True):
             heading = _normalize_heading(line)
             section = SECTION_HEADINGS.get(heading)
+
             if section:
-                boundaries.append((offset, section))
+                content_start = offset + len(line)
+                boundaries.append((content_start, section))
+
             offset += len(line)
+
+        boundaries.sort(key=lambda item: item[0])
 
         return boundaries
 
     @staticmethod
     def _section_for_offset(
         offset: int,
-        section_boundaries: list[tuple[int, str]],
+        boundaries: list[tuple[int, str]],
     ) -> str:
         section = "Header"
-        for boundary_offset, boundary_section in section_boundaries:
-            if boundary_offset > offset:
+
+        for position, name in boundaries:
+            if position > offset:
                 break
-            section = boundary_section
+
+            section = name
+
         return section
+
+    @staticmethod
+    def _to_original_offsets(
+        start: int,
+        end: int,
+        offset_map: list[tuple[int, int]],
+    ) -> tuple[int, int] | None:
+        if start < 0 or end > len(offset_map) or start >= end:
+            return None
+
+        return (
+            offset_map[start][0],
+            offset_map[end - 1][1],
+        )
 
     @staticmethod
     def _context_for_span(
         text: str,
         doc: spacy.tokens.Doc,
-        offset_map: list[int],
+        offset_map: list[tuple[int, int]],
         start: int,
         end: int,
+        section_boundaries: list[tuple[int, str]],
     ) -> str:
-        """Return the sentence containing a mention, preserving original wording."""
-        normalized_start = bisect.bisect_left(offset_map, start)
-        if normalized_start >= len(doc.text):
-            left = max(0, start - 120)
-            right = min(len(text), end + 120)
-            return _clean_context(text[left:right])
+        """Return sentence context without including section headings."""
+
+        original_range = SkillExtractor._to_original_offsets(
+            start,
+            end,
+            offset_map,
+        )
+
+        if not original_range:
+            return ""
+
+        original_start, original_end = original_range
+
+        section_start = 0
+        next_section_start = len(text)
+
+        for position, _ in section_boundaries:
+            if position <= original_start:
+                section_start = position
+            elif position > original_start:
+                next_section_start = position
+                break
 
         for sentence in doc.sents:
-            if sentence.start_char <= normalized_start < sentence.end_char:
-                original_start = offset_map[sentence.start_char]
-                original_end = offset_map[sentence.end_char - 1] + 1
-                return _clean_context(text[original_start:original_end])
+            if sentence.start_char <= start and sentence.end_char >= end:
+                sentence_range = SkillExtractor._to_original_offsets(
+                    sentence.start_char,
+                    sentence.end_char,
+                    offset_map,
+                )
 
-        left = max(0, start - 120)
-        right = min(len(text), end + 120)
+                if sentence_range:
+                    left = max(sentence_range[0], section_start)
+                    right = min(sentence_range[1], next_section_start)
+
+                    return _clean_context(text[left:right])
+
+        left = max(0, original_start - 120, section_start)
+        right = min(
+            len(text),
+            original_end + 120,
+            next_section_start,
+        )
+
         return _clean_context(text[left:right])
-
-    @staticmethod
-    def _entity_type(category: str) -> str:
-        return ENTITY_TYPE_BY_CATEGORY.get(category, "unclassified")
 
     def extract_skills(self, text: str) -> list[dict]:
         if not text or not text.strip():
             return []
+
         if self._model is None:
             raise RuntimeError("GLiNER model has not been loaded")
 
         started_at = time.perf_counter()
-        normalized_text, offset_map = self._normalize_whitespace_with_offsets(text)
+
+        normalized_text, offset_map = _normalize_whitespace_with_offsets(text)
+
+        if not normalized_text:
+            return []
+
         doc = self._nlp(normalized_text)
+
         section_boundaries = self._build_section_boundaries(text)
 
-        taxonomy_matches = self._extract_taxonomy_matches(doc, offset_map)
+        # 1. Taxonomy matching
+
+        taxonomy_matches = self._extract_taxonomy_matches(doc)
+
+        candidates = list(taxonomy_matches)
+
+        # 2. GLiNER inference
 
         with self._inference_lock, torch.inference_mode():
             entities = self._model.predict_entities(
-                text,
+                normalized_text,
                 SKILL_LABELS,
                 threshold=self.threshold,
             )
 
-        candidates = list(taxonomy_matches)
         for entity in entities:
             raw_candidate = entity.get("text", "")
+
             if not isinstance(raw_candidate, str):
                 continue
 
             candidate = _clean_candidate(raw_candidate)
+
             if not candidate:
                 continue
 
             candidate_start = entity.get("start")
             candidate_end = entity.get("end")
+
             if (
                 not isinstance(candidate_start, int)
                 or not isinstance(candidate_end, int)
                 or candidate_start < 0
-                or candidate_end > len(text)
-                or candidate_start >= candidate_end
+                or candidate_end <= candidate_start
+                or candidate_end > len(normalized_text)
             ):
-                candidate_start = text.casefold().find(candidate.casefold())
-                if candidate_start < 0:
-                    continue
-                candidate_end = candidate_start + len(candidate)
+                continue
 
             normalized_candidate = _normalize_alias(candidate)
+
             if not normalized_candidate:
                 continue
 
             taxonomy_entry = self._alias_lookup.get(normalized_candidate)
-            score = entity.get("score")
-            try:
-                model_score = float(score) if score is not None else None
-            except (TypeError, ValueError):
-                model_score = None
 
             if taxonomy_entry:
                 canonical_name, category = taxonomy_entry
-                candidates.append(
-                    {
-                        "start": candidate_start,
-                        "end": candidate_end,
-                        "name": canonical_name,
-                        "category": category,
-                        "source": "gliner",
-                        "model_score": model_score,
-                    }
-                )
-                continue
+            else:
+                if self._is_generic_extension(
+                    normalized_text,
+                    candidate_start,
+                    candidate_end,
+                    taxonomy_matches,
+                ):
+                    continue
 
-            if self._is_generic_extension(
-                text,
-                candidate_start,
-                candidate_end,
-                taxonomy_matches,
-            ):
-                continue
+                canonical_name = candidate
+                category = "unclassified"
+
+            score = entity.get("score")
+
+            if not isinstance(score, (int, float)):
+                score = None
+            else:
+                score = float(score)
+
+                if not 0.0 <= score <= 1.0:
+                    score = None
 
             candidates.append(
                 {
                     "start": candidate_start,
                     "end": candidate_end,
-                    "name": candidate,
-                    "category": "unclassified",
+                    "name": canonical_name,
+                    "category": category,
                     "source": "gliner",
-                    "model_score": model_score,
+                    "model_score": score,
                 }
             )
 
-        # Aggregate repeated mentions of each canonical skill. Overlapping
-        # detections of the same mention are merged and retain both provenance
-        # sources; separate mentions keep separate evidence records.
-        grouped: dict[str, dict] = {}
-        candidates.sort(
-            key=lambda item: (
-                item["start"],
-                item["end"],
-                0 if item["source"] == "taxonomy_matcher" else 1,
-            )
-        )
+        # 3. Process candidates in document order
+
+        candidates.sort(key=lambda item: (item["start"], item["end"]))
+
+        extracted_by_name = {}
 
         for candidate in candidates:
-            name = candidate["name"]
-            category = candidate["category"]
-            skill_key = _normalize_alias(name)
-            if not skill_key:
+            normalized_start = candidate["start"]
+            normalized_end = candidate["end"]
+
+            original_range = self._to_original_offsets(
+                normalized_start,
+                normalized_end,
+                offset_map,
+            )
+
+            if not original_range:
                 continue
 
-            group = grouped.setdefault(
-                skill_key,
+            original_start, original_end = original_range
+
+            matched_text = text[original_start:original_end]
+
+            if not matched_text.strip():
+                continue
+
+            name = candidate["name"]
+            category = candidate["category"]
+            key = _normalize_alias(name)
+
+            if not key:
+                continue
+
+            section = self._section_for_offset(
+                original_start,
+                section_boundaries,
+            )
+
+            context = self._context_for_span(
+                text,
+                doc,
+                offset_map,
+                normalized_start,
+                normalized_end,
+                section_boundaries,
+            )
+
+            source = candidate["source"]
+            model_score = candidate["model_score"]
+
+            skill = extracted_by_name.setdefault(
+                key,
                 {
                     "name": name,
                     "category": category,
-                    "entity_type": self._entity_type(category),
-                    "evidence_by_span": {},
+                    "entity_type": _entity_type(category),
+                    "evidence": [],
+                    "sections": [],
+                    "sources": [],
                 },
             )
 
-            start = candidate["start"]
-            end = candidate["end"]
-            overlapping_key = None
-            for existing_start, existing_end in group["evidence_by_span"]:
-                if start < existing_end and end > existing_start:
-                    overlapping_key = (existing_start, existing_end)
-                    break
+            # 4. Merge overlapping taxonomy and GLiNER evidence
 
-            if overlapping_key is None:
-                evidence_start, evidence_end = start, end
-                evidence_item = {
-                    "matched_text": text[start:end],
-                    "context": self._context_for_span(
-                        text, doc, offset_map, start, end
-                    ),
-                    "section": self._section_for_offset(start, section_boundaries),
-                    "start": start,
-                    "end": end,
-                    "sources": [candidate["source"]],
-                    "model_score": candidate["model_score"],
-                }
-                group["evidence_by_span"][(evidence_start, evidence_end)] = evidence_item
-                continue
-
-            evidence_item = group["evidence_by_span"].pop(overlapping_key)
-            # Prefer the wider exact mention, e.g. "JWT-based authentication"
-            # over the shorter nested "JWT", while keeping its own offsets.
-            if (end - start) > (evidence_item["end"] - evidence_item["start"]):
-                evidence_item["matched_text"] = text[start:end]
-                evidence_item["start"] = start
-                evidence_item["end"] = end
-                evidence_item["section"] = self._section_for_offset(start, section_boundaries)
-                evidence_item["context"] = self._context_for_span(
-                    text, doc, offset_map, start, end
-                )
-            if candidate["source"] not in evidence_item["sources"]:
-                evidence_item["sources"].append(candidate["source"])
-            score = candidate["model_score"]
-            if score is not None:
-                previous_score = evidence_item["model_score"]
-                evidence_item["model_score"] = (
-                    score if previous_score is None else max(previous_score, score)
-                )
-            new_key = (evidence_item["start"], evidence_item["end"])
-            group["evidence_by_span"][new_key] = evidence_item
-
-        extracted: list[dict] = []
-        for group in grouped.values():
-            evidence = sorted(
-                group["evidence_by_span"].values(),
-                key=lambda item: item["start"],
-            )
-            sections = list(dict.fromkeys(item["section"] for item in evidence))
-            sources = list(
-                dict.fromkeys(
-                    source
-                    for item in evidence
-                    for source in item["sources"]
-                )
+            existing_evidence = next(
+                (
+                    item
+                    for item in skill["evidence"]
+                    if (original_start < item["end"] and original_end > item["start"])
+                ),
+                None,
             )
 
-            extracted.append(
-                {
-                    "name": group["name"],
-                    "category": group["category"],
-                    "entity_type": group["entity_type"],
-                    "evidence": evidence,
-                    "sections": sections,
-                    "sources": sources,
-                }
-            )
+            if existing_evidence:
+                merged_start = min(
+                    original_start,
+                    existing_evidence["start"],
+                )
+                merged_end = max(
+                    original_end,
+                    existing_evidence["end"],
+                )
+
+                existing_evidence["start"] = merged_start
+                existing_evidence["end"] = merged_end
+                existing_evidence["matched_text"] = text[merged_start:merged_end]
+
+                if source not in existing_evidence["sources"]:
+                    existing_evidence["sources"].append(source)
+
+                if model_score is not None:
+                    current_score = existing_evidence["model_score"]
+
+                    if current_score is None or model_score > current_score:
+                        existing_evidence["model_score"] = model_score
+
+                # Keep the section and context consistent with the
+                # merged evidence range.
+                existing_evidence["section"] = self._section_for_offset(
+                    merged_start,
+                    section_boundaries,
+                )
+
+                existing_evidence["context"] = self._context_for_span(
+                    text,
+                    doc,
+                    offset_map,
+                    min(normalized_start, candidate["start"]),
+                    max(normalized_end, candidate["end"]),
+                    section_boundaries,
+                )
+
+            else:
+                skill["evidence"].append(
+                    {
+                        "matched_text": matched_text,
+                        "context": context,
+                        "section": section,
+                        "start": original_start,
+                        "end": original_end,
+                        "sources": [source],
+                        "model_score": model_score,
+                    }
+                )
+
+            if section not in skill["sections"]:
+                skill["sections"].append(section)
+
+            if source not in skill["sources"]:
+                skill["sources"].append(source)
+
+        # 5. Sort evidence but preserve section/document order
+
+        extracted = list(extracted_by_name.values())
+
+        for skill in extracted:
+            skill["evidence"].sort(key=lambda item: item["start"])
+
+        # Preserve the order in which skills first appeared.
+        extracted.sort(
+            key=lambda item: min(evidence["start"] for evidence in item["evidence"])
+        )
 
         known_count = sum(skill["category"] != "unclassified" for skill in extracted)
+
         unclassified_count = len(extracted) - known_count
+
         elapsed = time.perf_counter() - started_at
-        # Never log resume text, evidence snippets, or extracted names.
+
         logger.info(
             "Skill extraction completed: %d known, %d unclassified, %.3f seconds",
             known_count,
