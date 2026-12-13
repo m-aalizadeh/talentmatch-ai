@@ -4,7 +4,9 @@ from pydantic import BaseModel, Field
 
 
 class SkillExtractionRequest(BaseModel):
-    text: str = Field(min_length=1, description="Resume text for skill extraction")
+    cleaned_text: str = Field(
+        min_length=1, description="Resume text for skill extraction"
+    )
 
 
 class SkillEvidence(BaseModel):

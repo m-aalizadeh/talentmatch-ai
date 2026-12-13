@@ -370,7 +370,19 @@ class SkillExtractor:
                         "model_score": None,
                     }
                 )
-
+        matches = [
+            candidate
+            for candidate in matches
+            if not any(
+                other["start"] <= candidate["start"]
+                and other["end"] >= candidate["end"]
+                and (
+                    other["start"] < candidate["start"]
+                    or other["end"] > candidate["end"]
+                )
+                for other in matches
+            )
+        ]
         matches.sort(key=lambda item: (item["start"], item["end"]))
 
         return matches

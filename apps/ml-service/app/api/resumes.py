@@ -72,6 +72,8 @@ async def extract_resume(file: UploadFile = File(...)):
 async def extract_resume_skills(payload: SkillExtractionRequest, request: Request):
     skill_extractor = request.app.state.skill_extractor
 
-    skills = await run_in_threadpool(skill_extractor.extract_skills, payload.text)
+    skills = await run_in_threadpool(
+        skill_extractor.extract_skills, payload.cleaned_text
+    )
 
     return SkillExtractionResponse(skills=skills)
