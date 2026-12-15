@@ -9,8 +9,15 @@ from app.schemas.skill import (
     SkillExtractionRequest,
     SkillExtractionResponse,
 )
+from app.schemas.structured_resume import (
+    StructuredResume,
+    StructuredResumeExtractionRequest,
+)
 from app.services.resume_extractor import ResumeExtractionError
 from app.services.resume_pipeline import process_resume
+from app.services.structured_resume_extractor import (
+    extract_structured_resume as extract_structured_resume_data,
+)
 
 router = APIRouter(prefix="/api/v1/resumes", tags=["Resumes"])
 
@@ -77,3 +84,22 @@ async def extract_resume_skills(payload: SkillExtractionRequest, request: Reques
     )
 
     return SkillExtractionResponse(skills=skills)
+
+
+@router.post(
+    "/extract-structured",
+    response_model=StructuredResume,
+)
+async def extract_structured_resume_endpoint(
+    payload: StructuredResumeExtractionRequest,
+    request: Request,
+):
+    skill_extractor = request.app.state.skill_extractor
+
+    result = await run_in_threadpool(
+        extract_structured_resume_data,
+        payload.cleaned_text,
+        skill_extractor,
+    )
+
+    return StructuredResume(**result)
