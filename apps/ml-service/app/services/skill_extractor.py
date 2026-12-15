@@ -11,6 +11,7 @@ from gliner import GLiNER
 from spacy.matcher import PhraseMatcher
 
 from app.data.skill_dictionary import SKILL_DICTIONARY
+from app.services.skill_normalizer import normalize_skills
 
 logger = logging.getLogger(__name__)
 
@@ -779,4 +780,4 @@ class SkillExtractor:
             elapsed,
         )
 
-        return extracted
+        return normalize_skills(extracted)
