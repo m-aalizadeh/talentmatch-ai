@@ -10,39 +10,19 @@ import torch
 from gliner import GLiNER
 from spacy.matcher import PhraseMatcher
 
-from app.data.skill_dictionary import SKILL_DICTIONARY
+from app.data.taxonomy_loader import SKILL_DICTIONARY, SKILL_EXTRACTOR_CONFIG
 from app.services.skill_normalizer import normalize_skills
 
 logger = logging.getLogger(__name__)
 
 
-SKILL_LABELS = [
-    "programming language",
-    "frontend framework",
-    "backend framework",
-    "database technology",
-    "DevOps tool",
-    "machine learning library",
-    "machine learning framework",
-    "AI technique",
-]
+SKILL_LABELS = SKILL_EXTRACTOR_CONFIG["skill_labels"]
 
+CASE_SENSITIVE_TERMS = set(SKILL_EXTRACTOR_CONFIG["case_sensitive_terms"])
 
-CASE_SENSITIVE_TERMS = {
-    "JS",
-    "TS",
-    "ML",
-    "DL",
-    "MUI",
-    "JWT",
-    "RBAC",
-    "React",
-    "Vue",
-    "Express",
-}
+AMBIGUOUS_CANONICAL_TERMS = set(SKILL_EXTRACTOR_CONFIG["ambiguous_canonical_terms"])
 
-AMBIGUOUS_CANONICAL_TERMS = {"Go"}
-
+ENTITY_TYPE_BY_CATEGORY = SKILL_EXTRACTOR_CONFIG["entity_type_by_category"]
 
 GENERIC_SKILL_EXTENSIONS = {
     "algorithm",
@@ -76,8 +56,6 @@ GENERIC_SKILL_EXTENSIONS = {
     "tool",
     "tools",
 }
-
-
 SECTION_HEADINGS = {
     "ABOUT": "About",
     "PROFESSIONAL SUMMARY": "About",
@@ -96,26 +74,6 @@ SECTION_HEADINGS = {
     "ACADEMIC BACKGROUND": "Education",
     "CERTIFICATIONS": "Certifications",
     "COURSES": "Certifications",
-}
-
-
-ENTITY_TYPE_BY_CATEGORY = {
-    "programming_language": "programming_language",
-    "frontend": "technology",
-    "backend": "technology",
-    "database": "technology",
-    "devops": "technology",
-    "tools": "tool",
-    "cloud": "technology",
-    "ai_ml": "technology",
-    "data_science": "technology",
-    "security": "security_control",
-    "security_control": "security_control",
-    "methodology": "methodology",
-    "engineering_practice": "engineering_practice",
-    "api_standard": "api_standard",
-    "unclassified": "unclassified",
-    "api_standards": "api_standard",
 }
 
 

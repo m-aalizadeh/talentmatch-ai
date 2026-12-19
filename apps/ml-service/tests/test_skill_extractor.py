@@ -1,8 +1,7 @@
 import pytest
-from pydantic import ValidationError
-
 from app.schemas.skill import SkillExtractionResponse
 from app.services.skill_extractor import SKILL_LABELS, SkillExtractor
+from pydantic import ValidationError
 
 
 class FakeGLiNER:
@@ -59,7 +58,10 @@ def test_pdf_line_wrapped_phrases_keep_original_evidence_offsets():
     api_evidence = skills["API Integration"]["evidence"][0]
     assert api_evidence["matched_text"] == "API\nintegration"
     assert api_evidence["section"] == "About"
-    assert text[api_evidence["start"]:api_evidence["end"]] == api_evidence["matched_text"]
+    assert (
+        text[api_evidence["start"] : api_evidence["end"]]
+        == api_evidence["matched_text"]
+    )
 
 
 def test_api_integration_plural_is_normalized_with_evidence():
@@ -77,7 +79,12 @@ def test_aliases_are_normalized_by_taxonomy_matcher():
     result = create_extractor(text).extract_skills(text)
 
     assert [item["name"] for item in result] == [
-        "JavaScript", "TypeScript", "Node.js", "PostgreSQL", "React", "Kubernetes"
+        "JavaScript",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL",
+        "React",
+        "Kubernetes",
     ]
     assert all(item["sections"] == ["Skills"] for item in result)
 
@@ -93,18 +100,20 @@ def test_short_ambiguous_alias_requires_expected_case():
     upper_text = "SKILLS\nI work with JS and TS."
     lower_text = "SKILLS\nThe js variable and tsconfig are used here."
 
-    assert [item["name"] for item in create_extractor(upper_text).extract_skills(upper_text)] == [
-        "JavaScript", "TypeScript"
-    ]
+    assert [
+        item["name"] for item in create_extractor(upper_text).extract_skills(upper_text)
+    ] == ["JavaScript", "TypeScript"]
     assert create_extractor(lower_text).extract_skills(lower_text) == []
 
 
 def test_go_is_detected_through_golang_but_not_common_verb():
     golang_text = "SKILLS\nI have experience with Golang."
     ordinary_text = "ABOUT\nI want to go to the office."
+    programming_text = "SKILLS\nGo programming and software development."
 
     assert create_extractor(golang_text).extract_skills(golang_text)[0]["name"] == "Go"
     assert create_extractor(ordinary_text).extract_skills(ordinary_text) == []
+    assert create_extractor(programming_text).extract_skills(programming_text) == []
 
 
 def test_gliner_candidate_is_normalized_and_model_score_is_preserved():
@@ -136,7 +145,10 @@ def test_unknown_gliner_candidate_has_evidence_and_unclassified_type():
     assert item["category"] == "unclassified"
     assert item["entity_type"] == "unclassified"
     assert item["sections"] == ["Projects"]
-    assert item["evidence"][0]["context"] == "I have used ExampleFrameworkX in a side project."
+    assert (
+        item["evidence"][0]["context"]
+        == "I have used ExampleFrameworkX in a side project."
+    )
 
 
 def test_repeated_skill_mentions_preserve_evidence_across_sections():
@@ -179,7 +191,7 @@ def test_evidence_contains_exact_offsets_and_sentence_context():
     )
     assert experience_evidence["matched_text"] == "React"
     assert "Built reusable React components" in experience_evidence["context"]
-    assert text[experience_evidence["start"]:experience_evidence["end"]] == "React"
+    assert text[experience_evidence["start"] : experience_evidence["end"]] == "React"
 
 
 def test_entity_type_is_derived_from_taxonomy_category():
@@ -205,22 +217,26 @@ def test_response_schema_accepts_rich_evidence_fields():
 
 def test_response_schema_rejects_invalid_model_score():
     payload = {
-        "skills": [{
-            "name": "Python",
-            "category": "programming_language",
-            "entity_type": "programming_language",
-            "evidence": [{
-                "matched_text": "Python",
-                "context": "I use Python.",
-                "section": "Skills",
-                "start": 0,
-                "end": 6,
+        "skills": [
+            {
+                "name": "Python",
+                "category": "programming_language",
+                "entity_type": "programming_language",
+                "evidence": [
+                    {
+                        "matched_text": "Python",
+                        "context": "I use Python.",
+                        "section": "Skills",
+                        "start": 0,
+                        "end": 6,
+                        "sources": ["gliner"],
+                        "model_score": 1.5,
+                    }
+                ],
+                "sections": ["Skills"],
                 "sources": ["gliner"],
-                "model_score": 1.5,
-            }],
-            "sections": ["Skills"],
-            "sources": ["gliner"],
-        }]
+            }
+        ]
     }
     with pytest.raises(ValidationError):
         SkillExtractionResponse.model_validate(payload)

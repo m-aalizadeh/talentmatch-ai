@@ -1,7 +1,7 @@
 import re
 import unicodedata
 
-from app.data.skill_dictionary import SKILL_DICTIONARY
+from app.data.taxonomy_loader import SKILL_DICTIONARY
 
 
 def _normalize_key(value: str) -> str:

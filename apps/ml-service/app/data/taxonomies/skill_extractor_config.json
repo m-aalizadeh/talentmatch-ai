@@ -1,0 +1,46 @@
+{
+  "skill_labels": [
+    "programming language",
+    "frontend framework",
+    "backend framework",
+    "database technology",
+    "DevOps tool",
+    "machine learning library",
+    "machine learning framework",
+    "AI technique"
+  ],
+  "case_sensitive_terms": [
+    "JS",
+    "TS",
+    "ML",
+    "DL",
+    "MUI",
+    "JWT",
+    "RBAC",
+    "React",
+    "Vue",
+    "Express",
+    "R",
+    "C"
+  ],
+  "ambiguous_canonical_terms": ["Go"],
+  "entity_type_by_category": {
+    "programming_language": "programming_language",
+    "frontend": "technology",
+    "backend": "technology",
+    "database": "technology",
+    "devops": "technology",
+    "tools": "tool",
+    "cloud": "technology",
+    "ai_ml": "technology",
+    "data_science": "technology",
+    "security": "security_control",
+    "security_control": "security_control",
+    "methodology": "methodology",
+    "engineering_practice": "engineering_practice",
+    "api_standard": "api_standard",
+    "unclassified": "unclassified",
+    "api_standards": "api_standard",
+    "mobile": "technology"
+  }
+}
