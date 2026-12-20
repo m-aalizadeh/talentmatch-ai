@@ -1,6 +1,8 @@
 import re
 from urllib.parse import urlparse
 
+from app.services.skill_extractor import SkillExtractor
+
 SECTION_ALIASES = {
     "professional_summary": {
         "summary",
@@ -400,7 +402,10 @@ def _extract_languages(section_text: str) -> list[dict]:
     return result
 
 
-def _extract_projects(section_text: str) -> list[dict]:
+def _extract_projects(
+    section_text: str,
+    skill_extractor: SkillExtractor,
+) -> list[dict]:
     if not section_text.strip():
         return []
 
@@ -442,29 +447,24 @@ def _extract_projects(section_text: str) -> list[dict]:
     if current:
         records.append(current)
 
-    known_technologies = [
-        "NestJS",
-        "TypeScript",
-        "MongoDB",
-        "JWT",
-        "Next.js",
-        "Tailwind CSS",
-        "Node.js",
-        "Express.js",
-        "React",
-        "Python",
-        "MySQL",
-        "PostgreSQL",
-    ]
-    result = []
+        result = []
+
     for record in records:
         description = " ".join(record.pop("description_parts")).strip() or None
-        lower_description = (description or "").lower()
         record["description"] = description
-        record["technologies"] = [
-            tech for tech in known_technologies if tech.lower() in lower_description
-        ]
+
+        extracted_skills = skill_extractor.extract_skills(description or "")
+
+        record["technologies"] = list(
+            dict.fromkeys(
+                skill["name"]
+                for skill in extracted_skills
+                if skill["category"] != "unclassified"
+            )
+        )
+
         result.append(record)
+
     return result
 
 
@@ -495,5 +495,5 @@ def extract_structured_resume(
         "skills": skills,
         "certifications": _extract_certifications(sections.get("certifications", "")),
         "languages": _extract_languages(sections.get("languages", "")),
-        "projects": _extract_projects(sections.get("projects", "")),
+        "projects": _extract_projects(sections.get("projects", ""), skill_extractor),
     }
