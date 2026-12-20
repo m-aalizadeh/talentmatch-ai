@@ -136,3 +136,43 @@ def test_load_skill_extractor_config_rejects_invalid_mapping(tmp_path, monkeypat
 
     with pytest.raises(ValueError, match="entity_type_by_category"):
         taxonomy_loader.load_skill_extractor_config()
+
+
+def test_load_job_role_taxonomy_successfully(tmp_path, monkeypatch):
+    taxonomy = {
+        "Backend Developer": {
+            "aliases": ["Backend Engineer"],
+            "category": "software_development",
+        },
+        "QA Engineer": {
+            "aliases": ["Quality Assurance Engineer"],
+            "category": "quality_assurance",
+        },
+    }
+
+    write_json(tmp_path, "job_roles.json", taxonomy)
+    monkeypatch.setattr(taxonomy_loader, "TAXONOMY_DIR", tmp_path)
+
+    result = taxonomy_loader.load_taxonomy("job_roles.json")
+
+    assert result == taxonomy
+    assert len(result) == 2
+
+
+def test_load_job_role_taxonomy_rejects_alias_collision(tmp_path, monkeypatch):
+    taxonomy = {
+        "Backend Developer": {
+            "aliases": ["Software Engineer"],
+            "category": "software_development",
+        },
+        "Software Engineer": {
+            "aliases": [],
+            "category": "software_development",
+        },
+    }
+
+    write_json(tmp_path, "job_roles.json", taxonomy)
+    monkeypatch.setattr(taxonomy_loader, "TAXONOMY_DIR", tmp_path)
+
+    with pytest.raises(ValueError, match="alias collision"):
+        taxonomy_loader.load_taxonomy("job_roles.json")

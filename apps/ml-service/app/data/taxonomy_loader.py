@@ -87,6 +87,7 @@ def load_taxonomy(filename: str) -> dict[str, dict[str, Any]]:
 
 
 SKILL_DICTIONARY = load_taxonomy("skills.json")
+JOB_ROLE_TAXONOMY = load_taxonomy("job_roles.json")
 
 
 def load_json_file(filename: str) -> Any:

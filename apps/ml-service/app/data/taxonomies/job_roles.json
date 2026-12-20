@@ -1,0 +1,481 @@
+{
+  "Backend Developer": {
+    "aliases": [
+      "Backend Engineer",
+      "Back-End Developer",
+      "Back-End Engineer",
+      "Server-Side Developer",
+      "Server-Side Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Frontend Developer": {
+    "aliases": [
+      "Frontend Engineer",
+      "Front-End Developer",
+      "Front-End Engineer",
+      "UI Developer",
+      "Client-Side Developer",
+      "Client-Side Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Full Stack Developer": {
+    "aliases": [
+      "Full Stack Engineer",
+      "Full-Stack Developer",
+      "Full-Stack Engineer",
+      "Fullstack Developer",
+      "Fullstack Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Software Engineer": {
+    "aliases": [
+      "Software Developer",
+      "Software Development Engineer",
+      "Application Developer",
+      "Application Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Web Developer": {
+    "aliases": ["Web Application Developer", "Web Application Engineer"],
+    "category": "software_development"
+  },
+  "API Developer": {
+    "aliases": ["API Engineer", "API Software Engineer"],
+    "category": "software_development"
+  },
+  "Integration Developer": {
+    "aliases": [
+      "Integration Engineer",
+      "Systems Integration Developer",
+      "Systems Integration Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Mobile Application Developer": {
+    "aliases": [
+      "Mobile Developer",
+      "Mobile Engineer",
+      "Mobile App Developer",
+      "Mobile Application Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Android Developer": {
+    "aliases": ["Android Engineer", "Android App Developer"],
+    "category": "software_development"
+  },
+  "iOS Developer": {
+    "aliases": [
+      "iOS Engineer",
+      "iOS App Developer",
+      "Apple Platform Developer"
+    ],
+    "category": "software_development"
+  },
+  "Cross-Platform Mobile Developer": {
+    "aliases": [
+      "Cross Platform Mobile Developer",
+      "Cross-Platform Mobile Engineer",
+      "Hybrid Mobile Developer"
+    ],
+    "category": "software_development"
+  },
+  "Flutter Developer": {
+    "aliases": ["Flutter Engineer"],
+    "category": "software_development"
+  },
+  "React Native Developer": {
+    "aliases": ["React Native Engineer"],
+    "category": "software_development"
+  },
+  "Desktop Application Developer": {
+    "aliases": [
+      "Desktop Developer",
+      "Desktop Software Engineer",
+      "Desktop Application Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Game Developer": {
+    "aliases": [
+      "Game Programmer",
+      "Game Engineer",
+      "Gameplay Programmer",
+      "Gameplay Engineer"
+    ],
+    "category": "software_development"
+  },
+  "Embedded Software Engineer": {
+    "aliases": [
+      "Embedded Developer",
+      "Embedded Systems Software Engineer",
+      "Embedded Systems Developer"
+    ],
+    "category": "software_development"
+  },
+  "Firmware Engineer": {
+    "aliases": ["Firmware Developer", "Embedded Firmware Engineer"],
+    "category": "software_development"
+  },
+  "QA Engineer": {
+    "aliases": [
+      "Quality Assurance Engineer",
+      "Software QA Engineer",
+      "Quality Engineer",
+      "Software Quality Engineer"
+    ],
+    "category": "quality_assurance"
+  },
+  "Manual QA Engineer": {
+    "aliases": ["Manual Tester", "Manual Test Engineer", "Manual QA Tester"],
+    "category": "quality_assurance"
+  },
+  "QA Automation Engineer": {
+    "aliases": [
+      "Test Automation Engineer",
+      "Automation QA Engineer",
+      "QA Automation Tester",
+      "Automated Test Engineer"
+    ],
+    "category": "quality_assurance"
+  },
+  "Software Development Engineer in Test": {
+    "aliases": [
+      "SDET",
+      "Software Engineer in Test",
+      "Development Engineer in Test"
+    ],
+    "category": "quality_assurance"
+  },
+  "Performance Test Engineer": {
+    "aliases": [
+      "Performance QA Engineer",
+      "Performance Testing Engineer",
+      "Load Test Engineer"
+    ],
+    "category": "quality_assurance"
+  },
+  "API Test Engineer": {
+    "aliases": ["API Tester", "API QA Engineer"],
+    "category": "quality_assurance"
+  },
+  "DevOps Engineer": {
+    "aliases": ["DevOps Specialist", "DevOps Developer"],
+    "category": "devops_platform_sre"
+  },
+  "Site Reliability Engineer": {
+    "aliases": [
+      "SRE",
+      "Reliability Engineer",
+      "Production Reliability Engineer"
+    ],
+    "category": "devops_platform_sre"
+  },
+  "Platform Engineer": {
+    "aliases": [
+      "Platform Developer",
+      "Developer Platform Engineer",
+      "Internal Platform Engineer"
+    ],
+    "category": "devops_platform_sre"
+  },
+  "Cloud Engineer": {
+    "aliases": ["Cloud Infrastructure Engineer", "Cloud Operations Engineer"],
+    "category": "devops_platform_sre"
+  },
+  "Infrastructure Engineer": {
+    "aliases": ["Infrastructure Developer", "IT Infrastructure Engineer"],
+    "category": "devops_platform_sre"
+  },
+  "Build and Release Engineer": {
+    "aliases": [
+      "Build Engineer",
+      "Release Engineer",
+      "Build and Deployment Engineer"
+    ],
+    "category": "devops_platform_sre"
+  },
+  "Kubernetes Engineer": {
+    "aliases": ["Kubernetes Platform Engineer", "Container Platform Engineer"],
+    "category": "devops_platform_sre"
+  },
+  "Data Engineer": {
+    "aliases": ["Big Data Engineer", "Data Platform Engineer"],
+    "category": "data_and_analytics"
+  },
+  "Analytics Engineer": {
+    "aliases": ["Data Analytics Engineer", "Analytics Developer"],
+    "category": "data_and_analytics"
+  },
+  "Data Analyst": {
+    "aliases": ["Data Analysis Specialist", "Data Reporting Analyst"],
+    "category": "data_and_analytics"
+  },
+  "Business Intelligence Analyst": {
+    "aliases": ["BI Analyst", "Business Intelligence Specialist"],
+    "category": "data_and_analytics"
+  },
+  "Business Intelligence Developer": {
+    "aliases": [
+      "BI Developer",
+      "BI Engineer",
+      "Business Intelligence Engineer"
+    ],
+    "category": "data_and_analytics"
+  },
+  "Data Scientist": {
+    "aliases": ["Applied Data Scientist", "Data Science Specialist"],
+    "category": "data_and_analytics"
+  },
+  "Machine Learning Engineer": {
+    "aliases": ["ML Engineer", "Machine Learning Developer"],
+    "category": "ai_and_machine_learning"
+  },
+  "AI Engineer": {
+    "aliases": [
+      "Artificial Intelligence Engineer",
+      "AI Developer",
+      "Applied AI Engineer"
+    ],
+    "category": "ai_and_machine_learning"
+  },
+  "AI Research Engineer": {
+    "aliases": [
+      "Artificial Intelligence Research Engineer",
+      "Research Engineer - AI"
+    ],
+    "category": "ai_and_machine_learning"
+  },
+  "NLP Engineer": {
+    "aliases": ["Natural Language Processing Engineer", "NLP Developer"],
+    "category": "ai_and_machine_learning"
+  },
+  "Computer Vision Engineer": {
+    "aliases": [
+      "CV Engineer",
+      "Computer Vision Developer",
+      "Image Processing Engineer"
+    ],
+    "category": "ai_and_machine_learning"
+  },
+  "MLOps Engineer": {
+    "aliases": ["Machine Learning Operations Engineer", "ML Platform Engineer"],
+    "category": "ai_and_machine_learning"
+  },
+  "LLM Engineer": {
+    "aliases": ["Large Language Model Engineer", "LLM Application Engineer"],
+    "category": "ai_and_machine_learning"
+  },
+  "Generative AI Engineer": {
+    "aliases": [
+      "GenAI Engineer",
+      "Generative Artificial Intelligence Engineer"
+    ],
+    "category": "ai_and_machine_learning"
+  },
+  "Database Administrator": {
+    "aliases": ["DBA", "Database Admin", "DB Administrator"],
+    "category": "database_management"
+  },
+  "Database Engineer": {
+    "aliases": ["Database Developer", "Database Systems Engineer"],
+    "category": "database_management"
+  },
+  "SQL Developer": {
+    "aliases": ["SQL Programmer", "SQL Database Developer"],
+    "category": "database_management"
+  },
+  "Data Warehouse Engineer": {
+    "aliases": ["DWH Engineer", "Data Warehousing Engineer"],
+    "category": "database_management"
+  },
+  "Data Architect": {
+    "aliases": ["Data Solutions Architect", "Enterprise Data Architect"],
+    "category": "database_management"
+  },
+  "Security Engineer": {
+    "aliases": [
+      "Cybersecurity Engineer",
+      "Information Security Engineer",
+      "InfoSec Engineer"
+    ],
+    "category": "cybersecurity"
+  },
+  "Application Security Engineer": {
+    "aliases": ["AppSec Engineer", "Product Application Security Engineer"],
+    "category": "cybersecurity"
+  },
+  "Cloud Security Engineer": {
+    "aliases": ["Cloud Cybersecurity Engineer", "Cloud Security Specialist"],
+    "category": "cybersecurity"
+  },
+  "Security Analyst": {
+    "aliases": [
+      "Cybersecurity Analyst",
+      "Information Security Analyst",
+      "InfoSec Analyst"
+    ],
+    "category": "cybersecurity"
+  },
+  "SOC Analyst": {
+    "aliases": [
+      "Security Operations Center Analyst",
+      "Security Operations Analyst"
+    ],
+    "category": "cybersecurity"
+  },
+  "Penetration Tester": {
+    "aliases": [
+      "Pen Tester",
+      "Penetration Testing Specialist",
+      "Ethical Hacker"
+    ],
+    "category": "cybersecurity"
+  },
+  "Security Architect": {
+    "aliases": ["Cybersecurity Architect", "Information Security Architect"],
+    "category": "cybersecurity"
+  },
+  "Identity and Access Management Engineer": {
+    "aliases": [
+      "IAM Engineer",
+      "Identity Management Engineer",
+      "Access Management Engineer"
+    ],
+    "category": "cybersecurity"
+  },
+  "Network Engineer": {
+    "aliases": ["Network Infrastructure Engineer", "Computer Network Engineer"],
+    "category": "it_infrastructure_and_support"
+  },
+  "Network Administrator": {
+    "aliases": ["Network Admin", "Network Systems Administrator"],
+    "category": "it_infrastructure_and_support"
+  },
+  "Systems Administrator": {
+    "aliases": ["System Administrator", "Sysadmin", "Systems Admin"],
+    "category": "it_infrastructure_and_support"
+  },
+  "Linux Systems Administrator": {
+    "aliases": ["Linux Administrator", "Linux System Admin", "Linux Sysadmin"],
+    "category": "it_infrastructure_and_support"
+  },
+  "Windows Systems Administrator": {
+    "aliases": [
+      "Windows Administrator",
+      "Windows Server Administrator",
+      "Windows System Admin"
+    ],
+    "category": "it_infrastructure_and_support"
+  },
+  "IT Support Specialist": {
+    "aliases": [
+      "IT Support Engineer",
+      "Technical Support Specialist",
+      "IT Technician"
+    ],
+    "category": "it_infrastructure_and_support"
+  },
+  "Help Desk Technician": {
+    "aliases": [
+      "Helpdesk Technician",
+      "Service Desk Analyst",
+      "IT Helpdesk Support"
+    ],
+    "category": "it_infrastructure_and_support"
+  },
+  "Software Architect": {
+    "aliases": ["Application Architect", "Solution Software Architect"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Solutions Architect": {
+    "aliases": ["Solution Architect", "IT Solutions Architect"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Enterprise Architect": {
+    "aliases": ["IT Enterprise Architect", "Enterprise Systems Architect"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Cloud Architect": {
+    "aliases": ["Cloud Solutions Architect", "Cloud Infrastructure Architect"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Technical Architect": {
+    "aliases": ["IT Architect", "Technology Architect"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Technical Lead": {
+    "aliases": ["Tech Lead", "Technical Team Lead", "Development Lead"],
+    "category": "architecture_and_technical_leadership"
+  },
+  "Engineering Manager": {
+    "aliases": [
+      "Software Engineering Manager",
+      "Development Engineering Manager"
+    ],
+    "category": "engineering_management"
+  },
+  "Software Development Manager": {
+    "aliases": [
+      "Software Development Team Manager",
+      "Application Development Manager"
+    ],
+    "category": "engineering_management"
+  },
+  "Engineering Director": {
+    "aliases": ["Director of Engineering", "Director of Software Engineering"],
+    "category": "engineering_management"
+  },
+  "Staff Software Engineer": {
+    "aliases": ["Staff Engineer", "Staff-Level Software Engineer"],
+    "category": "engineering_management"
+  },
+  "Principal Software Engineer": {
+    "aliases": ["Principal Engineer", "Principal Developer"],
+    "category": "engineering_management"
+  },
+  "Business Analyst": {
+    "aliases": [
+      "IT Business Analyst",
+      "Technical Business Analyst",
+      "Technology Business Analyst"
+    ],
+    "category": "product_and_business_analysis"
+  },
+  "Systems Analyst": {
+    "aliases": [
+      "IT Systems Analyst",
+      "Business Systems Analyst",
+      "System Analyst"
+    ],
+    "category": "product_and_business_analysis"
+  },
+  "Technical Product Manager": {
+    "aliases": [
+      "IT Product Manager",
+      "Software Product Manager",
+      "Technical PM"
+    ],
+    "category": "product_and_business_analysis"
+  },
+  "Scrum Master": {
+    "aliases": ["Agile Scrum Master", "Scrum Facilitator"],
+    "category": "product_and_business_analysis"
+  },
+  "UX Designer": {
+    "aliases": ["User Experience Designer", "UX Specialist"],
+    "category": "design_and_user_experience"
+  },
+  "UI Designer": {
+    "aliases": ["User Interface Designer", "UI Specialist"],
+    "category": "design_and_user_experience"
+  },
+  "Product Designer": {
+    "aliases": ["Digital Product Designer", "UX/UI Product Designer"],
+    "category": "design_and_user_experience"
+  }
+}

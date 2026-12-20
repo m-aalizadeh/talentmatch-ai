@@ -140,7 +140,7 @@
     "category": "engineering_practice"
   },
   "PowerShell": {
-    "aliases": ["Powershell"],
+    "aliases": [],
     "category": "programming_language"
   },
   "Socket.IO": {
@@ -430,7 +430,7 @@
     "category": "devops"
   },
   "Apache Spark": {
-    "aliases": ["Spark"],
+    "aliases": [],
     "category": "data_science"
   },
   "Apache Airflow": {
@@ -498,7 +498,7 @@
     "category": "devops"
   },
   "Nginx": {
-    "aliases": ["NGINX"],
+    "aliases": [],
     "category": "devops"
   },
   "CI/CD": {
@@ -518,7 +518,7 @@
     "category": "devops"
   },
   "Pytest": {
-    "aliases": ["pytest"],
+    "aliases": [],
     "category": "tools"
   },
   "Jest": {
@@ -602,7 +602,7 @@
     "category": "mobile"
   },
   ".NET MAUI": {
-    "aliases": ["MAUI", "Multi-platform App UI"],
+    "aliases": ["Multi-platform App UI"],
     "category": "mobile"
   },
   "Kotlin Multiplatform": {
