@@ -1,0 +1,13 @@
+{
+  "HomePage": {
+    "title": "Welcome to TalentMatchAI",
+    "description": "AI-powered resume analysis and job matching.",
+    "theme": "Choose your theme",
+    "ready": "Theme system is ready!"
+  },
+  "Common": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  }
+}

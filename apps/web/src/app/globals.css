@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
+/* Enable Tailwind dark: variant using the root theme attribute */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light Theme */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f8f9fc;
+  --foreground: #17172a;
+
+  --card: #ffffff;
+  --card-foreground: #17172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #17172a;
+
+  --primary: #635bdb;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eef0ff;
+  --secondary-foreground: #4540a5;
+
+  --muted: #f0f1f5;
+  --muted-foreground: #717184;
+
+  --accent: #eeedff;
+  --accent-foreground: #5148c7;
+
+  --destructive: #dc4444;
+
+  --border: #e5e7ef;
+  --input: #e5e7ef;
+  --ring: #8178ed;
+
+  --font-persian: "Vazirmatn";
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Dark Theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #11121a;
+  --foreground: #f3f3fa;
+
+  --card: #1b1c28;
+  --card-foreground: #f3f3fa;
+
+  --popover: #1b1c28;
+  --popover-foreground: #f3f3fa;
+
+  --primary: #8b83f5;
+  --primary-foreground: #ffffff;
+
+  --secondary: #29283f;
+  --secondary-foreground: #c5c1ff;
+
+  --muted: #252633;
+  --muted-foreground: #a0a1b5;
+
+  --accent: #302d50;
+  --accent-foreground: #c5c1ff;
+
+  --destructive: #f87171;
+
+  --border: #303141;
+  --input: #303141;
+  --ring: #8b83f5;
 }
 
+/* System Theme Support */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root[data-theme="system"] {
+    color-scheme: dark;
+
+    --background: #11121a;
+    --foreground: #f3f3fa;
+    --card: #1b1c28;
+    --card-foreground: #f3f3fa;
+    --popover: #1b1c28;
+    --popover-foreground: #f3f3fa;
+    --primary: #8b83f5;
+    --primary-foreground: #ffffff;
+    --secondary: #29283f;
+    --secondary-foreground: #c5c1ff;
+    --muted: #252633;
+    --muted-foreground: #a0a1b5;
+    --accent: #302d50;
+    --accent-foreground: #c5c1ff;
+    --destructive: #f87171;
+    --border: #303141;
+    --input: #303141;
+    --ring: #8b83f5;
   }
 }
 
+/* Tailwind Design Tokens */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans), var(--font-persian), sans-serif;
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Global Styles */
+* {
+  border-color: var(--border);
+}
+
+html {
+  min-height: 100%;
+}
+
 body {
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), var(--font-persian), sans-serif;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
